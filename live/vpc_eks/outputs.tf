@@ -29,6 +29,11 @@ output "vpc_id" {
   value       = module.eks.vpc_id
 }
 
+output "vpc_cidr" {
+  description = "VPC CIDR block"
+  value       = module.eks.vpc_cidr
+}
+
 output "private_subnets" {
   description = "Private 서브넷 ID 리스트"
   value       = module.eks.private_subnets

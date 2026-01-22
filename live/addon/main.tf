@@ -30,6 +30,11 @@ data "terraform_remote_state" "vpc_eks" {
   }
 }
 
+# VPC CIDR 가져오기
+data "aws_vpc" "main" {
+  id = data.terraform_remote_state.vpc_eks.outputs.vpc_id
+}
+
 # EKS 클러스터 정보 가져오기
 data "aws_eks_cluster" "cluster" {
   name = data.terraform_remote_state.vpc_eks.outputs.cluster_name
@@ -61,10 +66,21 @@ provider "helm" {
 module "addon" {
   source = "../../modules/addon"
 
-  aws_region                             = var.aws_region
-  cluster_name                           = data.terraform_remote_state.vpc_eks.outputs.cluster_name
-  vpc_id                                 = data.terraform_remote_state.vpc_eks.outputs.vpc_id
-  oidc_provider_arn                      = data.aws_iam_openid_connect_provider.cluster.arn
-  enable_aws_load_balancer_controller    = var.enable_aws_load_balancer_controller
-  aws_load_balancer_controller_version   = var.aws_load_balancer_controller_version
+  aws_region                                    = var.aws_region
+  cluster_name                                  = data.terraform_remote_state.vpc_eks.outputs.cluster_name
+  vpc_id                                        = data.terraform_remote_state.vpc_eks.outputs.vpc_id
+  vpc_cidr                                      = data.aws_vpc.main.cidr_block
+  private_subnet_ids                            = data.terraform_remote_state.vpc_eks.outputs.private_subnets
+  oidc_provider_arn                             = data.aws_iam_openid_connect_provider.cluster.arn
+  enable_aws_load_balancer_controller           = var.enable_aws_load_balancer_controller
+  aws_load_balancer_controller_version          = var.aws_load_balancer_controller_version
+  enable_secrets_store_csi_driver               = var.enable_secrets_store_csi_driver
+  secrets_store_csi_driver_version              = var.secrets_store_csi_driver_version
+  secrets_store_csi_driver_provider_aws_version = var.secrets_store_csi_driver_provider_aws_version
+  enable_efs_csi_driver                         = var.enable_efs_csi_driver
+  efs_csi_driver_version                        = var.efs_csi_driver_version
+  create_efs_file_system                        = var.create_efs_file_system
+  secrets_manager_secret_arns                   = var.secrets_manager_secret_arns
+  secrets_manager_service_account_name          = var.secrets_manager_service_account_name
+  secrets_manager_service_account_namespace     = var.secrets_manager_service_account_namespace
 }
